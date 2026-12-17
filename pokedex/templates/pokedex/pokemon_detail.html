@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ pokemon.display_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'pokemon_list' %}">&larr; Voltar à Pokédex</a></p>
+
+<h1>#{{ pokemon.number }} {{ pokemon.display_name }}</h1>
+
+{% if pokemon.sprite_url %}
+  <p><img src="{{ pokemon.sprite_url }}" alt="{{ pokemon.display_name }}" width="256" height="256"></p>
+{% endif %}
+
+{% if pokemon.cry_url %}
+  <p><button type="button" class="cry-btn" data-cry="{{ pokemon.cry_url }}">Tocar áudio</button></p>
+{% else %}
+  <p>Não há áudio disponível para esse Pokémon.</p>
+{% endif %}
+
+<p>Tipos: {% for t in pokemon.types.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+<p>Geração: {{ pokemon.generation }}</p>
+
+<h2>Adicionar à uma equipe.</h2>
+{% if user_teams %}
+  <form method="post" action="{% url 'team_add_member' %}">
+    {% csrf_token %}
+    <input type="hidden" name="pokemon" value="{{ pokemon.number }}">
+    <select name="team">
+      {% for t in user_teams %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}
+    </select>
+    <button type="submit">Adicionar</button>
+  </form>
+{% elif user.is_authenticated %}
+  <p><a href="{% url 'team_create' %}">Crie um time</a> primeiro!</p>
+{% else %}
+  <p><a href="{% url 'login' %}">Faça Login</a> para criar times.</p>
+{% endif %}
+
+<p>
+  {% if prev_pokemon %}<a href="{% url 'pokemon_detail' prev_pokemon.number %}">&larr; #{{ prev_pokemon.number }} {{ prev_pokemon.display_name }}</a>{% endif %}
+  {% if prev_pokemon and next_pokemon %} | {% endif %}
+  {% if next_pokemon %}<a href="{% url 'pokemon_detail' next_pokemon.number %}">#{{ next_pokemon.number }} {{ next_pokemon.display_name }} &rarr;</a>{% endif %}
+</p>
+{% endblock %}

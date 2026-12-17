@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Remover time{% endblock %}
+{% block content %}
+<h1>Remover {{ object.name }}?</h1>
+<p>Isso permanentemente vai remover o time e todos os seus membros.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Sim, remover</button>
+  <a href="{{ object.get_absolute_url }}">Cancelar</a>
+</form>
+{% endblock %}

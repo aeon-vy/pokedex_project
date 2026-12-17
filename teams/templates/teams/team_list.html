@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Meus times{% endblock %}
+{% block content %}
+<h1>Meus times</h1>
+<p><a href="{% url 'team_create' %}">Criar novo time</a></p>
+
+{% if teams %}
+  <ul>
+    {% for team in teams %}
+      <li><a href="{{ team.get_absolute_url }}">{{ team.name }}</a> ({{ team.members.count }}/6)</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Você ainda não tem nenhum time :&#40;</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'team_list' %}">&larr; Meus times</a></p>
+<h1>{{ team.name }}</h1>
+
+<table>
+  <thead>
+    <tr><th>Slot</th><th>Sprite</th><th>Pokémon</th><th>Áudio</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for slot, member in slots %}
+    <tr>
+      <td>{{ slot }}</td>
+      {% if member %}
+        <td>
+          {% if member.pokemon.sprite_url %}
+            <img src="{{ member.pokemon.sprite_url }}" alt="{{ member.pokemon.display_name }}" width="64" height="64">
+          {% endif %}
+        </td>
+        <td><a href="{% url 'pokemon_detail' member.pokemon.number %}">{{ member.pokemon.display_name }}</a></td>
+        <td>
+          {% if member.pokemon.cry_url %}
+            <button type="button" class="cry-btn" data-cry="{{ member.pokemon.cry_url }}">Tocar</button>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{% url 'team_remove_member' team.pk slot %}" class="inline">
+            {% csrf_token %}
+            <button type="submit">Remover</button>
+          </form>
+        </td>
+      {% else %}
+        <td></td><td><em>empty</em></td><td></td><td></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p><a href="{% url 'pokemon_list' %}">Adicionar Pokémon</a>.</p>
+<p>
+  <a href="{% url 'team_rename' team.pk %}">Renomear time</a> |
+  <a href="{% url 'team_delete' team.pk %}">Remover time</a>
+</p>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Pokédex{% endblock %}
+{% block content %}
+<h1>Pokédex</h1>
+
+<form method="get">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search by name">
+
+  <select name="type">
+    <option value="">Todos os tipos</option>
+    {% for t in types %}
+      <option value="{{ t.name }}" {% if request.GET.type == t.name %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="generation">
+    <option value="">Todas as gerações</option>
+    {% for g in generations %}
+      <option value="{{ g.number }}" {% if request.GET.generation == g.number|stringformat:'s' %}selected{% endif %}>{{ g }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="sort">
+    <option value="number" {% if request.GET.sort == 'number' %}selected{% endif %}>Número (do menor ao maior)</option>
+    <option value="-number" {% if request.GET.sort == '-number' %}selected{% endif %}>Número (do maior ao menor)</option>
+    <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Nome (A - Z)</option>
+    <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Nome (Z - A)</option>
+  </select>
+
+  <button class="btn btn-secondary" type="submit">Aplicar filtros</button>
+  <a href="{% url 'pokemon_list' %}" class="btn btn-primary">Limpar</a>
+</form>
+
+<p>{{ paginator.count }} resultado{{ paginator.count|pluralize }}</p>
+
+{% if pokemon_list %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Sprite</th><th>Nome</th><th>Tipos</th><th>Geração</th><th>Áudio</th>
+      {% if user_teams %}<th>Adicionar à equipe</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in pokemon_list %}
+    <tr>
+      <td>{{ p.number }}</td>
+      <td>
+        {% if p.sprite_url %}
+          <img src="{{ p.sprite_url }}" alt="{{ p.display_name }}" width="64" height="64" loading="lazy">
+        {% endif %}
+      </td>
+      <td><a href="{% url 'pokemon_detail' p.number %}">{{ p.display_name }}</a></td>
+      <td>{% for t in p.types.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ p.generation }}</td>
+      <td>
+        {% if p.cry_url %}
+          <button type="button" class="btn btn-primary btn-sm cry-btn" data-cry="{{ p.cry_url }}">Tocar</button>
+        {% endif %}
+      </td>
+      {% if user_teams %}
+      <td>
+        <form method="post" action="{% url 'team_add_member' %}" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="pokemon" value="{{ p.number }}">
+          <select name="team">
+            {% for t in user_teams %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}
+          </select>
+          <button type="submit">Adicionar</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p>
+  {% if page_obj.has_previous %}
+    <a href="?{% querystring page=1 %}">Primeira</a> |
+    <a href="?{% querystring page=page_obj.previous_page_number %}">Anterior</a> |
+  {% endif %}
+  Página {{ page_obj.number }} de {{ paginator.num_pages }}
+  {% if page_obj.has_next %}
+    | <a href="?{% querystring page=page_obj.next_page_number %}">Próxima</a>
+    | <a href="?{% querystring page=paginator.num_pages %}">Última</a>
+  {% endif %}
+</p>
+{% else %}
+  <p>Nenhum Pokémon se aplica a esses filtros.</p>
+{% endif %}
+
+{% if not user.is_authenticated %}
+  <p><a href="{% url 'login' %}">Faça Login</a> para adicionar pokémon a um time.</p>
+{% elif not user_teams %}
+  <p><a href="{% url 'team_create' %}">Crie um time</a> para adicionar seus pokémon!</p>
+{% endif %}
+{% endblock %}
